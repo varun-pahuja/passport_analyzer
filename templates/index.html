@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔐 Password Strength Analyzer</h1>
+            <p class="subtitle">Check your password strength and get suggestions for improvement</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="analyzer">Analyzer</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+                <button class="tab-btn" data-tab="change-password">Change Password</button>
+            </div>
+
+            <!-- Analyzer Tab -->
+            <div id="analyzer" class="tab-content active">
+                <form id="analyzerForm">
+                    <div class="form-group">
+                        <label for="password">Password (optional username for history check):</label>
+                        <div class="input-group">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Enter password to analyze..."
+                                required
+                            >
+                            <button type="button" id="togglePassword" class="toggle-btn">👁️</button>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            placeholder="Username (optional, to check against your history)"
+                            class="optional-input"
+                        >
+                    </div>
+
+                    <div class="strength-container" id="strengthContainer" style="display: none;">
+                        <div class="strength-meter">
+                            <div id="strengthBar" class="strength-bar"></div>
+                        </div>
+                        <div class="strength-text">
+                            Strength: <span id="strengthLevel" class="strength-level">-</span>
+                        </div>
+                        <div class="strength-score">
+                            Score: <span id="strengthScore">0</span>/100
+                        </div>
+                    </div>
+
+                    <div id="checklist" class="checklist" style="display: none;">
+                        <h3>Requirements:</h3>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-length">✗</span>
+                            <span>At least 8 characters</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-uppercase">✗</span>
+                            <span>Uppercase letters (A-Z)</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-lowercase">✗</span>
+                            <span>Lowercase letters (a-z)</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-digit">✗</span>
+                            <span>Numbers (0-9)</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-special">✗</span>
+                            <span>Special characters (!@#$%^&*)</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-common">✗</span>
+                            <span>Not a common password</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-sequential">✗</span>
+                            <span>No sequential patterns</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-repeated">✗</span>
+                            <span>No repeated characters</span>
+                        </div>
+                        <div class="check-item">
+                            <span class="check-icon" id="check-reused">✗</span>
+                            <span>Not previously used</span>
+                        </div>
+                    </div>
+
+                    <div id="feedback" class="feedback" style="display: none;">
+                        <h3>Suggestions:</h3>
+                        <ul id="feedbackList"></ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Analyze Password</button>
+                        <button type="button" id="suggestBtn" class="btn btn-secondary">Suggest Strong Password</button>
+                    </div>
+                </form>
+
+                <div id="suggestion" class="suggestion-box" style="display: none;">
+                    <h3>Suggested Password:</h3>
+                    <div class="suggestion-content">
+                        <input type="text" id="suggestedPassword" readonly>
+                        <button type="button" id="copySuggestion" class="btn btn-small">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Tab -->
+            <div id="register" class="tab-content">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regUsername">Username:</label>
+                        <input type="text" id="regUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email:</label>
+                        <input type="email" id="regEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password:</label>
+                        <div class="input-group">
+                            <input type="password" id="regPassword" name="password" required>
+                            <button type="button" id="toggleRegPassword" class="toggle-btn">👁️</button>
+                        </div>
+                    </div>
+                    <div id="regFeedback" class="feedback" style="display: none;">
+                        <ul id="regFeedbackList"></ul>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+            </div>
+
+            <!-- Change Password Tab -->
+            <div id="change-password" class="tab-content">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label for="cpUsername">Username:</label>
+                        <input type="text" id="cpUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cpOldPassword">Old Password:</label>
+                        <div class="input-group">
+                            <input type="password" id="cpOldPassword" name="old_password" required>
+                            <button type="button" id="toggleCpOldPassword" class="toggle-btn">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cpNewPassword">New Password:</label>
+                        <div class="input-group">
+                            <input type="password" id="cpNewPassword" name="new_password" required>
+                            <button type="button" id="toggleCpNewPassword" class="toggle-btn">👁️</button>
+                        </div>
+                    </div>
+                    <div id="cpFeedback" class="feedback" style="display: none;">
+                        <ul id="cpFeedbackList"></ul>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h2>About Password Strength</h2>
+            <p>A strong password should:</p>
+            <ul>
+                <li>Be at least 12 characters long (16+ is ideal)</li>
+                <li>Include uppercase and lowercase letters</li>
+                <li>Include numbers and special characters</li>
+                <li>Avoid common words and patterns</li>
+                <li>Not be previously used</li>
+                <li>Be unique to this account</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
